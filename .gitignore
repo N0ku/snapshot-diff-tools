@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+
+# macOS
+.DS_Store
+
+# Default outputs of snapdiff.py and snapsheet.py
+/snapdiff.tsv
+/sheets/

@@ -1,0 +1,43 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pillow:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}, Pillow
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.x"]
+    env:
+      SNAP_EXPECT_DECODERS: pillow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install .
+      - run: python -m unittest discover tests -v
+      - run: snapcmp --version
+
+  macos:
+    name: macOS, sips then Pillow
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: System Python and sips, nothing installed
+        run: SNAP_EXPECT_DECODERS=sips /usr/bin/python3 -m unittest discover tests -v
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - run: python -m pip install pillow
+      - name: Both decoders, which must agree
+        run: SNAP_EXPECT_DECODERS=pillow,sips python -m unittest discover tests -v

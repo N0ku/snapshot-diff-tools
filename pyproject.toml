@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snapshot-diff-tools"
+dynamic = ["version"]
+description = "Measure how many bytes of pixel data differ between two images, or between two git versions of a set of images"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "N0ku" }]
+keywords = ["image", "diff", "png", "snapshot", "screenshot", "testing"]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Software Development :: Testing",
+]
+# macOS decodes images with the built-in `sips`; elsewhere Pillow is required.
+dependencies = ["Pillow; sys_platform != 'darwin'"]
+
+[project.optional-dependencies]
+pillow = ["Pillow"]
+
+[project.scripts]
+snapcmp = "snapcmp:main"
+snapdiff = "snapdiff:main"
+snapsheet = "snapsheet:main"
+
+[project.urls]
+Homepage = "https://github.com/N0ku/snapshot-diff-tools"
+
+[tool.setuptools]
+py-modules = ["snapcmp", "snapdiff", "snapsheet", "snaplib"]
+
+[tool.setuptools.dynamic]
+version = { attr = "snaplib.__version__" }
