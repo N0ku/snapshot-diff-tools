@@ -154,7 +154,7 @@ The command also prints, for each image, how its changed pixels are split betwee
 
 Pillow is used when it is installed, otherwise `sips` on macOS. The decoder in use is printed with the results, and both sides of a comparison always go through the same one.
 
-For 8-bit PNG files (grayscale, RGB, RGBA) the two decoders return exactly the same bytes, including the colour of fully transparent pixels; the test suite checks it. They differ on these points:
+The colour stored under fully transparent pixels is ignored (read as zero): it cannot be seen, and `sips` discards it on some versions of macOS. With that rule, the two decoders return exactly the same bytes for 8-bit PNG files (grayscale, RGB, RGBA); the test suite checks it. They differ on these points:
 
 - palette (indexed) PNG files need Pillow: `sips` cannot convert them;
 - colour profiles embedded in a file may be applied differently, so compare results obtained with the same decoder.
@@ -163,7 +163,7 @@ For 8-bit PNG files (grayscale, RGB, RGBA) the two decoders return exactly the s
 
 - Images of different dimensions are not compared pixel by pixel.
 - 16-bit images are reduced to 8 bits per channel (the high byte) before comparison.
-- The alpha channel counts like the others: a change under a fully transparent pixel is a change.
+- The alpha channel counts like the others, except that the colour under a fully transparent pixel is ignored.
 - `snapdiff` does not see files that git does not track (new and never added).
 - Git LFS files are compared when `git lfs` is installed and the objects are present locally; otherwise they are reported as `ERROR`.
 - On macOS without Pillow, each image costs two `sips` processes: count about half a minute for 500 images of 562 x 1000 pixels on a recent Mac.

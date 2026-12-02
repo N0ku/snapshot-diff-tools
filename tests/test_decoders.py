@@ -30,7 +30,7 @@ class DecoderTest(unittest.TestCase):
         png = snaplib.encode_png(width, height, rgba)
         for label, decode in DECODERS.items():
             with self.subTest(decoder=label):
-                self.assertEqual(decode(png), (width, height, rgba))
+                self.assertEqual(decode(png), (width, height, snaplib.clear_transparent(rgba)))
 
     def test_opaque_pixels(self):
         self.assert_round_trip(16, 16, with_alpha([255]))
@@ -41,8 +41,11 @@ class DecoderTest(unittest.TestCase):
     def test_colour_under_partial_alpha(self):
         self.assert_round_trip(16, 16, with_alpha([1, 127, 128, 254]))
 
-    def test_colour_under_zero_alpha(self):
-        self.assert_round_trip(16, 16, with_alpha([0]))
+    def test_colour_under_zero_alpha_is_ignored(self):
+        png = snaplib.encode_png(16, 16, with_alpha([0]))
+        for label, decode in DECODERS.items():
+            with self.subTest(decoder=label):
+                self.assertEqual(decode(png), (16, 16, bytes(16 * 16 * 4)))
 
     def test_odd_sizes(self):
         for width, height in ((1, 1), (3, 5), (7, 2), (13, 1)):

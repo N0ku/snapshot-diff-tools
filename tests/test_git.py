@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 
-from helpers import random_rgba, reencode, run_main
+from helpers import opaque, random_rgba, reencode, run_main
 import snapdiff
 import snaplib
 import snapsheet
@@ -28,7 +28,7 @@ class GitModeTest(unittest.TestCase):
         self.report = os.path.join(self.out, "report.tsv")
         self.git("init", "-q", "-b", "main")
 
-        pixels = random_rgba(SIZE, SIZE, seed=5)
+        pixels = opaque(random_rgba(SIZE, SIZE, seed=5))
         strong = bytearray(pixels)
         strong[0] = (strong[0] + 128) % 256
         tiny = bytearray(pixels)
@@ -113,7 +113,7 @@ class GitModeTest(unittest.TestCase):
 
     def test_working_tree_from_a_subfolder(self):
         self.git("checkout", "-q", "v2")
-        pixels = random_rgba(SIZE, SIZE, seed=9)
+        pixels = opaque(random_rgba(SIZE, SIZE, seed=9))
         self.save("shots/untouched.png", snaplib.encode_png(SIZE, SIZE, pixels))
         code, _out, err = self.snapdiff("--base", "HEAD", repo=os.path.join(self.repo, "shots"))
         self.assertEqual((code, err), (0, ""))
@@ -184,7 +184,7 @@ class GitModeTest(unittest.TestCase):
 
     @unittest.skipIf(os.name == "nt", "Windows file names cannot contain a tab")
     def test_file_name_with_a_tab(self):
-        pixels = bytearray(random_rgba(SIZE, SIZE, seed=5))
+        pixels = bytearray(opaque(random_rgba(SIZE, SIZE, seed=5)))
         self.save("shots/we\tird.png", snaplib.encode_png(SIZE, SIZE, bytes(pixels)))
         self.commit("v4")
         pixels[0] ^= 0xFF

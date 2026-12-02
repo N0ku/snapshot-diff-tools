@@ -272,11 +272,32 @@ def parse_bmp(data):
     return width, height, bytes(rgba)
 
 
+_VISIBLE = b"\x00" + b"\xff" * 255
+
+
+def clear_transparent(rgba):
+    """Set the colour of fully transparent pixels to zero.
+
+    That colour cannot be seen, and decoders disagree on it: Pillow returns
+    what the file stores, while sips returns zero on some versions of macOS.
+    """
+    alpha = rgba[3::4]
+    if 0 not in alpha:
+        return rgba
+    keep = int.from_bytes(alpha.translate(_VISIBLE), "big")
+    out = bytearray(rgba)
+    for channel in range(3):
+        plane = int.from_bytes(rgba[channel::4], "big") & keep
+        out[channel::4] = plane.to_bytes(len(alpha), "big")
+    return bytes(out)
+
+
 def pick_decoder(name="auto"):
     """Choose a decoder and return (label, decode).
 
     `decode(data)` returns (width, height, rgba_bytes) or raises ImageError.
-    Use the same decoder for both sides of a comparison.
+    The colour of fully transparent pixels is returned as zero, see
+    `clear_transparent`. Use the same decoder for both sides of a comparison.
     """
     backend = None
     if name in ("auto", "pillow") and importlib.util.find_spec("PIL") is not None:
@@ -295,7 +316,7 @@ def pick_decoder(name="auto"):
         width, height, rgba = backend(data)
         if width <= 0 or height <= 0 or len(rgba) != width * height * 4:
             raise ImageError("decoder returned an inconsistent image")
-        return width, height, rgba
+        return width, height, clear_transparent(rgba)
 
     return label, decode
 

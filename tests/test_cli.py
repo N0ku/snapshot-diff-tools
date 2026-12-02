@@ -2,7 +2,7 @@ import os
 import tempfile
 import unittest
 
-from helpers import random_rgba, reencode, run_main
+from helpers import opaque, random_rgba, reencode, run_main
 import snapcmp
 import snaplib
 
@@ -14,7 +14,7 @@ class SnapcmpTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
-        self.pixels = random_rgba(WIDTH, HEIGHT, seed=3)
+        self.pixels = opaque(random_rgba(WIDTH, HEIGHT, seed=3))
         self.before = self.write("before.png", snaplib.encode_png(WIDTH, HEIGHT, self.pixels))
 
     def write(self, name, data):

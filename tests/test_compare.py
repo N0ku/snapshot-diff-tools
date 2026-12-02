@@ -88,6 +88,27 @@ class CompareTest(unittest.TestCase):
         self.assertEqual((diff.bytes_changed, diff.pixels_changed, diff.tiny, diff.max_delta), (1, 1, 1, 1))
 
 
+class ClearTransparentTest(unittest.TestCase):
+    def test_only_fully_transparent_pixels_lose_their_colour(self):
+        rgba = bytes([1, 2, 3, 0, 4, 5, 6, 1, 7, 8, 9, 255, 10, 11, 12, 0])
+        self.assertEqual(
+            snaplib.clear_transparent(rgba), bytes([0, 0, 0, 0, 4, 5, 6, 1, 7, 8, 9, 255, 0, 0, 0, 0])
+        )
+
+    def test_matches_naive_loop(self):
+        rgba = random_rgba(40, 40, seed=11)
+        expected = bytearray(rgba)
+        for i in range(0, len(rgba), 4):
+            if rgba[i + 3] == 0:
+                expected[i:i + 3] = b"\x00\x00\x00"
+        self.assertNotEqual(bytes(expected), rgba)
+        self.assertEqual(snaplib.clear_transparent(rgba), bytes(expected))
+
+    def test_opaque_image_is_returned_as_is(self):
+        rgba = bytes([1, 2, 3, 255]) * 10
+        self.assertIs(snaplib.clear_transparent(rgba), rgba)
+
+
 class SheetTest(unittest.TestCase):
     def test_layout_and_colours(self):
         width, height = 3, 2
